@@ -45,7 +45,8 @@ def chooseKeyPair(args):
 
 def parseArgs(argv):
     """Handle CLI args and return values"""
-    parser = argparse.ArgumentParser(description="Create prototype EC2 instance")
+    parser = argparse.ArgumentParser(description="Create prototype EC2 instance",
+                                        add_help=False)
     parser.add_argument("name", metavar="name", type=str,
                             help="Name of new instance")
     parser.add_argument("-type", dest="instanceType", action="store", required=True,
@@ -54,7 +55,8 @@ def parseArgs(argv):
                             help="Prefix or full EC2 AMI for instance")
     parser.add_argument("-key", dest="keyPair", action="store", default=None,
                             help="Existing keypair to use with instance")
-    parser.add_argument("-help", action="help", help="Same as --help")
+    parser.add_argument("-h", "-help", "--help",
+                            action="help", help="Show this help message")
 
     args = parser.parse_args(argv[1:])
     return args
