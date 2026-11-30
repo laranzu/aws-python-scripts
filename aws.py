@@ -12,7 +12,7 @@ def run(*subcommand):
     """Run aws with subcommand and options, return output or raise exception"""
     cmdLine = ["aws"]
     cmdLine.extend(subcommand)
-    print("> " + " ".join(cmdLine))
+    print("% " + " ".join(cmdLine))
     cp = subprocess.run(cmdLine, capture_output=True)
     try:
         cp.check_returncode()
