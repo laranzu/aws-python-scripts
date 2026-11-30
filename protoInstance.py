@@ -27,8 +27,9 @@ def checkInstanceType(args):
                     "--output", "json",
                     *filters)
     instances = json.loads(result)["InstanceTypes"]
-    print(instances)
-    return args.instanceType
+    if len(instances) == 0:
+        raise RuntimeError("AWS instance type {} does not exist or not available".format(typeName))
+    return typeName
 
 def chooseKeyPair(args):
     """Check supplied key exists, or create if necessary"""
