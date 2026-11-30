@@ -47,16 +47,18 @@ def parseArgs(argv):
     """Handle CLI args and return values"""
     parser = argparse.ArgumentParser(description="Create prototype EC2 instance",
                                         add_help=False)
+    parser.add_argument("-help", "-h", "--help",
+                            action="help", help="Show this help message")
     parser.add_argument("name", metavar="name", type=str,
                             help="Name of new instance")
-    parser.add_argument("-type", dest="instanceType", action="store", required=True,
+    parser.add_argument("-type", "--type", dest="instanceType", action="store", required=True,
                             help="EC2 instance type")
-    parser.add_argument("-ami", dest="amiName", action="store", required=True,
+    parser.add_argument("-ami", "--ami", dest="amiName", action="store", required=True,
                             help="Prefix or full EC2 AMI for instance")
-    parser.add_argument("-key", dest="keyPair", action="store", default=None,
+    parser.add_argument("-key", "--key", dest="keyPair", action="store", default=None,
                             help="Existing keypair to use with instance")
-    parser.add_argument("-h", "-help", "--help",
-                            action="help", help="Show this help message")
+    parser.add_argument("-free", "--free", dest="freeTier", action="store_true", default=False,
+                            help="Must be free tier instance type and AMI")
 
     args = parser.parse_args(argv[1:])
     return args
@@ -68,8 +70,8 @@ def main(argv):
     args = parseArgs(argv)
 
     aws.start()
-    key = chooseKeyPair(args)
-    print(key)
+    keyName = chooseKeyPair(args)["KeyName"]
+    print(keyName)
 
 if __name__ == "__main__":
     main(sys.argv)
