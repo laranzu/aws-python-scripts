@@ -2,7 +2,7 @@
 
 """ Usage: protoInstance.py name args ...
         See parseArgs() for options
-    
+
     Create and run new EC2 instance, which I will configure
     manually for use as a prototype AMI.
 
@@ -17,6 +17,29 @@ from os import path
 
 import aws
 
+def chooseKeyPair(args):
+    """Check supplied key exists, or create if necessary"""
+    if args.keyPair is None:
+        name = args.name + "-keypair"
+        key = aws.run("ec2", "create-key-pair",
+                    "--key-name", name,
+                    "--key-type", "ed25519",
+                    "--key-format", "pem",
+                    "--output", "json")
+        # Save raw JSON before converting
+        with open(name + ".json", "wt") as f:
+            f.write(key)
+        key = json.loads(key)
+        # Save the private key
+        with open(name + ".pem", "wt") as f:
+            f.write(key["KeyMaterial"])
+        print("Saved key {} as JSON and PEM files".format(name))
+    else:
+        key = aws.run("ec2", "describe-key-pairs",
+                    "--key-names", args.keyPair,
+                    "--output", "json")
+        key = json.loads(key)
+    return key
 
 ##  Main program
 
@@ -28,7 +51,7 @@ def parseArgs(argv):
     parser.add_argument("-type", dest="instanceType", action="store", required=True,
                             help="EC2 instance type")
     parser.add_argument("-ami", dest="amiName", action="store", required=True,
-                            help="EC2 AMI name")
+                            help="Prefix or full EC2 AMI for instance")
     parser.add_argument("-key", dest="keyPair", action="store", default=None,
                             help="Existing keypair to use with instance")
     parser.add_argument("-help", action="help", help="Same as --help")
@@ -37,11 +60,14 @@ def parseArgs(argv):
     return args
 
 def main(argv):
-    parseArgs(argv)
     log.basicConfig(format="%(levelname)s %(message)s",
                     datefmt="%H:%M:%S",
                     level=log.INFO)
+    args = parseArgs(argv)
+
     aws.start()
+    key = chooseKeyPair(args)
+    print(key)
 
 if __name__ == "__main__":
     main(sys.argv)
