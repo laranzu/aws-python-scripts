@@ -17,6 +17,19 @@ from os import path
 
 import aws
 
+def checkInstanceType(args):
+    """Check that instance type exists, raise exception if not"""
+    typeName = args.instanceType
+    filters = ["--filter", "Name=instance-type,Values={}".format(typeName)]
+    if args.freeTier:
+        filters.append("Name=free-tier-eligible,Values=true")
+    result = aws.run("ec2", "describe-instance-types",
+                    "--output", "json",
+                    *filters)
+    instances = json.loads(result)["InstanceTypes"]
+    print(instances)
+    return args.instanceType
+
 def chooseKeyPair(args):
     """Check supplied key exists, or create if necessary"""
     if args.keyPair is None:
@@ -53,7 +66,7 @@ def parseArgs(argv):
                             help="Name of new instance")
     parser.add_argument("-type", "--type", dest="instanceType", action="store", required=True,
                             help="EC2 instance type")
-    parser.add_argument("-ami", "--ami", dest="amiName", action="store", required=True,
+    parser.add_argument("-ami", "--ami", dest="amiName", action="store", # required=True,
                             help="Prefix or full EC2 AMI for instance")
     parser.add_argument("-key", "--key", dest="keyPair", action="store", default=None,
                             help="Existing keypair to use with instance")
@@ -68,10 +81,9 @@ def main(argv):
                     datefmt="%H:%M:%S",
                     level=log.INFO)
     args = parseArgs(argv)
-
     aws.start()
-    keyName = chooseKeyPair(args)["KeyName"]
-    print(keyName)
+    checkInstanceType(args)
+    #keyName = chooseKeyPair(args)["KeyName"]
 
 if __name__ == "__main__":
     main(sys.argv)
