@@ -29,7 +29,26 @@ def checkInstanceType(args):
     instances = json.loads(result)["InstanceTypes"]
     if len(instances) == 0:
         raise RuntimeError("AWS instance type {} does not exist or not available".format(typeName))
-    return typeName
+    return instances[0]
+
+def checkAMI(args):
+    """AMI must exist, raise exception if not"""
+    # Very similar to checkInstance
+    target = args.imageID
+    filters = ["--filter", "Name=image-id,Values={}".format(target)]
+    if args.freeTier:
+        filters.append("Name=free-tier-eligible,Values=true")
+    # Could maybe filter by architecture that matches instance type,
+    # but we'll get an error anyway from AWS so not worth doing
+    result = aws.run("ec2", "describe-images",
+                    "--output", "json",
+                    *filters)
+    images = json.loads(result)["Images"]
+    if len(images) == 0:
+        raise RuntimeError("AMI {} does not exist or not available".format(target))
+    elif len(images) > 1:
+        raise RuntimeError("AMI image {} is not unique".format(target))
+    return images[0]
 
 def chooseKeyPair(args):
     """Check supplied key exists, or create if necessary"""
@@ -67,8 +86,8 @@ def parseArgs(argv):
                             help="Name of new instance")
     parser.add_argument("-type", "--type", dest="instanceType", action="store", required=True,
                             help="EC2 instance type")
-    parser.add_argument("-ami", "--ami", dest="amiName", action="store", # required=True,
-                            help="Prefix or full EC2 AMI for instance")
+    parser.add_argument("-ami", "--ami", dest="imageID", action="store", required=True,
+                            help="AMI image id for operating system")
     parser.add_argument("-key", "--key", dest="keyPair", action="store", default=None,
                             help="Existing keypair to use with instance")
     parser.add_argument("-free", "--free", dest="freeTier", action="store_true", default=False,
@@ -84,6 +103,7 @@ def main(argv):
     args = parseArgs(argv)
     aws.start()
     checkInstanceType(args)
+    checkAMI(args)
     #keyName = chooseKeyPair(args)["KeyName"]
 
 if __name__ == "__main__":
