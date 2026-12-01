@@ -38,8 +38,6 @@ def checkAMI(args):
     filters = ["--filter", "Name=image-id,Values={}".format(target)]
     if args.freeTier:
         filters.append("Name=free-tier-eligible,Values=true")
-    # Could maybe filter by architecture that matches instance type,
-    # but we'll get an error anyway from AWS so not worth doing
     result = aws.run("ec2", "describe-images",
                     "--output", "json",
                     *filters)
@@ -53,7 +51,7 @@ def checkAMI(args):
 def chooseKeyPair(args):
     """Check supplied key exists, or create if necessary"""
     if args.keyPair is None:
-        name = args.name + "-keypair"
+        name = args.name + "-key"
         key = aws.run("ec2", "create-key-pair",
                     "--key-name", name,
                     "--key-type", "ed25519",
@@ -71,10 +69,24 @@ def chooseKeyPair(args):
         key = aws.run("ec2", "describe-key-pairs",
                     "--key-names", args.keyPair,
                     "--output", "json")
-        key = json.loads(key)
-    return key
+        # Either returns key or raises error if does not exist
+        key = json.loads(key)["KeyPairs"]
+    return key[0]
+
+def createInstance(name, instance, image, keypair):
+    """Actually create and start new instance"""
+    tags = "ResourceType=instance,Tags=[{{Key=Name,Value={}}}]".format(name)
+    info = aws.run("ec2", "run-instances",
+                    "--instance-type", instance["InstanceType"],
+                    "--image-id", image["ImageId"],
+                    "--key-name", keypair["KeyName"],
+                    "--tag-specifications", tags,
+                    "--output", "json")
+    info = json.loads(info)
+    return info
 
 ##  Main program
+
 
 def parseArgs(argv):
     """Handle CLI args and return values"""
@@ -102,9 +114,10 @@ def main(argv):
                     level=log.INFO)
     args = parseArgs(argv)
     aws.start()
-    checkInstanceType(args)
-    checkAMI(args)
-    #keyName = chooseKeyPair(args)["KeyName"]
+    inst = checkInstanceType(args)
+    os = checkAMI(args)
+    key = chooseKeyPair(args)
+    result = createInstance(args.name, inst, os, key)
 
 if __name__ == "__main__":
     main(sys.argv)
