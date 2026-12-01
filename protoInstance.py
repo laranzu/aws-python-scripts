@@ -6,6 +6,9 @@
     Create and run new EC2 instance, which I will configure
     manually for use as a prototype AMI.
 
+    Names are not unique instance identifiers in AWS and not
+    required, but they're useful for we humans.
+
     Output files
         NAME.json           Details of instance
         NAME-keypair.json   If new keypair created
@@ -16,6 +19,15 @@ import logging as log
 from os import path
 
 import aws
+
+def checkName(instName):
+    """Any existing instances? Not an error, but allow time to cancel"""
+    info = aws.run("ec2", "describe-instances",
+                    "--filter", "Name=tag:Name,Values={}".format(instName),
+                    "--output", "json")
+    info = json.loads(info)
+    if len(info["Reservations"]) > 0:
+        aws.allowCancel("{} is already used as an instance name".format(instName))
 
 def checkInstanceType(args):
     """Check that instance type exists, raise exception if not"""
@@ -127,6 +139,7 @@ def main(argv):
                     level=log.INFO)
     args = parseArgs(argv)
     aws.start()
+    checkName(args.name)
     inst = checkInstanceType(args)
     os = checkAMI(args)
     key = chooseKeyPair(args)
