@@ -14,7 +14,7 @@ Everything here is under the MIT license.
 
 ##
 
-    awsutil.py
+    aws.py
 
 This is the actual utility code. Most important is function `run()`
 to execute a single `aws` command, check for errors, and either
@@ -35,11 +35,17 @@ gives you a chance to realise "oh crap!" but doesn't require
 any action if it really is what you wanted. And you can start a
 script and then go get a coffee if you are really confident.
 
+    testaws.py
+
+Very simple test program.
+
     makeStaticSite.py
 
 Creates an S3 bucket (if necessary), uploads a source directory
 into it, and configures as a static web page.
 
-    testaws.py
+    protoInstance.py
 
-Very simple test program.
+Create a new instance with given type and OS image, and generate
+a new SSH key pair if necessary. Usually these are for manual
+config to be saved as template, hence the 'proto' name.
