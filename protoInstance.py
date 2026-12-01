@@ -81,8 +81,21 @@ def createInstance(name, instance, image, keypair):
                     "--image-id", image["ImageId"],
                     "--key-name", keypair["KeyName"],
                     "--tag-specifications", tags,
+                    "--associate-public-ip-address",
                     "--output", "json")
     info = json.loads(info)
+    # and read back when started, otherwise don't get public IP address in JSON
+    print("Wait for instance to start...")
+    instID = info["Instances"][0]["InstanceId"]
+    aws.run("ec2", "wait", "instance-running",
+                    "--instance-ids", instID)
+    info = aws.run("ec2", "describe-instances",
+                    "--instance-ids", instID,
+                    "--output", "json")
+    with open(name + ".json", "wt") as f:
+        f.write(info)
+    info = json.loads(info)
+    print("Instance details saved to {}.json".format(name))
     return info
 
 ##  Main program
