@@ -2,6 +2,10 @@
 
 """ Usage: makeStaticSite.py bucket-name source-dir
     Create S3 bucket as static website, upload source dir
+    
+    Written by Hugh Fisher, Canberra Australia, 2026
+    Released under Creative Commons CC0 Public Domain Dedication
+    This code may be freely copied and modified for any purpose
 """
 
 import json, os, string, sys

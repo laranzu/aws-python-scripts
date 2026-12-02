@@ -1,8 +1,9 @@
 
 """ Utility code for invoking AWS CLI commands from scripts.
 
-    Hugh Fisher, Canberra Australia, Nov 2026
-    Released under MIT license.
+    Written by Hugh Fisher, Canberra Australia, 2026
+    Released under Creative Commons CC0 Public Domain Dedication
+    This code may be freely copied and modified for any purpose
 """
 
 import json, subprocess, sys, time

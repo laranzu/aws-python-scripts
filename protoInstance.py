@@ -12,6 +12,10 @@
     Output files
         NAME.json           Details of instance
         NAME-keypair.json   If new keypair created
+        
+    Written by Hugh Fisher, Canberra Australia, 2026
+    Released under Creative Commons CC0 Public Domain Dedication
+    This code may be freely copied and modified for any purpose
 """
 
 import argparse, json, os, string, sys
