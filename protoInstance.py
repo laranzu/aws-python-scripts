@@ -81,13 +81,14 @@ def chooseKeyPair(args):
         with open(name + ".pem", "wt") as f:
             f.write(key["KeyMaterial"])
         print("Saved key {} as JSON and PEM files".format(name))
+        return key
     else:
         key = aws.run("ec2", "describe-key-pairs",
                     "--key-names", args.keyPair,
                     "--output", "json")
         # Either returns key or raises error if does not exist
         key = json.loads(key)["KeyPairs"]
-    return key[0]
+        return key[0]
 
 def createInstance(name, instance, image, keypair):
     """Actually create and start new instance"""
@@ -112,6 +113,11 @@ def createInstance(name, instance, image, keypair):
         f.write(info)
     info = json.loads(info)
     print("Instance details saved to {}.json".format(name))
+    try:
+        inst = info["Reservations"][0]["Instances"][0]
+        print("{}".format(inst["PublicDnsName"]))
+    except (KeyError, ) as e:
+        print("No public DNS name for instance")
     return info
 
 ##  Main program
