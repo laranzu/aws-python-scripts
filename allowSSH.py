@@ -18,7 +18,7 @@ import json, string
 
 import aws
 
-NAME = "test-ssh-allowed"
+NAME = "ssh-allowed"
 # Allowing connections from anywhere is not recommended by Amazon,
 # but my AWS systems aren't exactly mission critical
 ALLOW = "0.0.0.0/0"
